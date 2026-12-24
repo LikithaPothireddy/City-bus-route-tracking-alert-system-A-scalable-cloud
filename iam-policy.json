@@ -1,0 +1,41 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "CityBusDynamoDBLeastPrivilege",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:DescribeTable",
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:Query",
+        "dynamodb:Scan",
+        "dynamodb:BatchWriteItem"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/BusTransit_Users",
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/BusTransit_Users/index/*",
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/BusTransit_Routes",
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/BusTransit_Stops",
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/BusTransit_Buses",
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/BusTransit_TrackingHistory",
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/BusTransit_AlertSubscriptions",
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/BusTransit_AlertNotifications"
+      ]
+    },
+    {
+      "Sid": "CityBusSNSPublishAndSubscribe",
+      "Effect": "Allow",
+      "Action": [
+        "sns:Publish",
+        "sns:Subscribe",
+        "sns:Unsubscribe",
+        "sns:GetTopicAttributes",
+        "sns:ListSubscriptionsByTopic"
+      ],
+      "Resource": "arn:aws:sns:YOUR_REGION:YOUR_ACCOUNT_ID:CityBusRouteAlerts"
+    }
+  ]
+}

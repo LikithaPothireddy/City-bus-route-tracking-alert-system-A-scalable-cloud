@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Routes & Stops{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Bus Routes &amp; Stops Explorer</h1>
+    <p class="page-subtitle">Browse schedules, ordered stop timelines, live buses per route, and set email arrival alerts.</p>
+  </div>
+  <div class="header-actions">
+    <input type="text" id="routeSearchInput" placeholder="Search route code, name, or stop..." style="width:270px;">
+  </div>
+</div>
+
+<section class="route-grid" id="routesGrid">
+  <div class="card"><div class="card-body text-muted">Loading routes...</div></div>
+</section>
+
+<section class="card" style="margin-top:1.35rem;">
+  <div class="card-header">
+    <h2 class="card-title">All City Bus Stops Directory</h2>
+    <span class="badge badge-neutral" id="stopsCountBadge">-- stops</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Stop Name</th>
+          <th>Landmark</th>
+          <th>Zone</th>
+          <th>GPS Coordinates</th>
+          <th>Facilities</th>
+        </tr>
+      </thead>
+      <tbody id="stopsDirectoryBody">
+        <tr><td colspan="6" class="text-muted">Loading stops...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

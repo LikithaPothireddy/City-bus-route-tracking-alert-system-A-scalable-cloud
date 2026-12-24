@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Create Account{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-grid">
+    <div class="auth-visual">
+      <div>
+        <div class="badge badge-success" style="margin-bottom:1rem;">Free Commuter Registration</div>
+        <h2 style="margin:0 0 0.6rem;font-size:1.65rem;line-height:1.2;">Plan smarter urban commutes.</h2>
+        <p style="margin:0;color:#cbd5e1;font-size:0.92rem;">Register your commuter profile to subscribe to route arrival notifications, delay alerts, and personalized stop tracking.</p>
+      </div>
+      <img src="{{ url_for('static', filename='images/bus-hero.svg') }}" alt="City bus tracking illustration">
+      <div class="small" style="color:#94a3b8;">
+        Your password is never stored in plain text. Sessions are secured with HttpOnly &amp; SameSite cookies.
+      </div>
+    </div>
+
+    <div class="auth-form-pane">
+      <h1 style="margin:0 0 0.3rem;font-size:1.5rem;">Create Commuter Account</h1>
+      <p class="small text-muted" style="margin:0 0 1.4rem;">Sign up to receive real-time bus alerts via Amazon SNS.</p>
+
+      <form id="registerForm" style="display:flex;flex-direction:column;gap:0.85rem;">
+        <div class="form-group">
+          <label for="regName">Full Name</label>
+          <input type="text" id="regName" placeholder="e.g. Rohan Verma" required minlength="2">
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Email Address</label>
+          <input type="email" id="regEmail" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label for="regPhone">Phone (optional)</label>
+          <input type="text" id="regPhone" placeholder="+91-98450-00000">
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Password (min 8 characters)</label>
+          <input type="password" id="regPassword" placeholder="Strong password" required minlength="8">
+        </div>
+        <div id="registerError" class="small text-danger hidden"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:0.65rem;">Create Account</button>
+      </form>
+
+      <p class="small text-muted" style="margin-top:1rem;text-align:center;">
+        Already registered? <a href="{{ url_for('login_page') }}" class="fw-600">Sign in here</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

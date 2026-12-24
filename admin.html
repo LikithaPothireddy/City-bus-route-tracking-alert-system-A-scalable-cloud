@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+{% block title %}Admin Console{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Fleet Operator &amp; AWS Cloud Console</h1>
+    <p class="page-subtitle">Manage buses, routes, stops, push real-time GPS updates, broadcast SNS advisories, and inspect cloud security posture.</p>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="btn btn-primary btn-sm" id="adminSimTickBtn">&#8635; Run Fleet Tick</button>
+  </div>
+</div>
+
+<div class="tabs" role="tablist">
+  <button type="button" class="tab-btn active" data-tab="tab-fleet">Fleet (Buses)</button>
+  <button type="button" class="tab-btn" data-tab="tab-routes">Routes</button>
+  <button type="button" class="tab-btn" data-tab="tab-stops">Stops</button>
+  <button type="button" class="tab-btn" data-tab="tab-gps">GPS REST API Tester</button>
+  <button type="button" class="tab-btn" data-tab="tab-broadcast">SNS Broadcast</button>
+  <button type="button" class="tab-btn" data-tab="tab-aws">AWS &amp; Security</button>
+</div>
+
+<!-- Tab: Fleet CRUD -->
+<section id="tab-fleet" class="tab-panel active">
+  <div class="two-col">
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Add / Update Bus Vehicle</h2></div>
+      <div class="card-body">
+        <form id="adminBusForm" class="form-grid">
+          <div class="form-group">
+            <label for="busIdInput">Bus ID</label>
+            <input type="text" id="busIdInput" placeholder="e.g. BUS-601A">
+          </div>
+          <div class="form-group">
+            <label for="busVehicleInput">Vehicle Registration *</label>
+            <input type="text" id="busVehicleInput" placeholder="KA-01-TB-6010" required>
+          </div>
+          <div class="form-group">
+            <label for="busRouteSelect">Assigned Route *</label>
+            <select id="busRouteSelect" required></select>
+          </div>
+          <div class="form-group">
+            <label for="busDriverInput">Driver Name</label>
+            <input type="text" id="busDriverInput" placeholder="Driver full name">
+          </div>
+          <div class="form-group">
+            <label for="busCapacityInput">Capacity</label>
+            <input type="number" id="busCapacityInput" min="10" max="150" value="50">
+          </div>
+          <div class="form-group">
+            <label for="busStatusSelect">Status</label>
+            <select id="busStatusSelect">
+              <option value="on_time">On Time</option>
+              <option value="delayed">Delayed</option>
+              <option value="stopped">Stopped</option>
+              <option value="maintenance">Maintenance</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <button type="submit" class="btn btn-primary" style="width:100%;">Add Bus to Fleet</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Registered Fleet Vehicles</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Bus ID</th><th>Reg #</th><th>Route</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="adminBusesBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tab: Routes CRUD -->
+<section id="tab-routes" class="tab-panel">
+  <div class="two-col">
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Create Bus Route</h2></div>
+      <div class="card-body">
+        <form id="adminRouteForm" class="form-grid">
+          <div class="form-group">
+            <label for="routeCodeInput">Route Code *</label>
+            <input type="text" id="routeCodeInput" placeholder="R610" required>
+          </div>
+          <div class="form-group">
+            <label for="routeNameInput">Route Name *</label>
+            <input type="text" id="routeNameInput" placeholder="Metro Express Loop" required>
+          </div>
+          <div class="form-group">
+            <label for="routeOriginInput">Origin</label>
+            <input type="text" id="routeOriginInput" placeholder="Central Station">
+          </div>
+          <div class="form-group">
+            <label for="routeDestInput">Destination</label>
+            <input type="text" id="routeDestInput" placeholder="Tech Park Gate">
+          </div>
+          <div class="form-group">
+            <label for="routeFreqInput">Frequency (mins)</label>
+            <input type="number" id="routeFreqInput" min="1" max="120" value="15">
+          </div>
+          <div class="form-group">
+            <label for="routeColorInput">Route Color</label>
+            <input type="color" id="routeColorInput" value="#0284c7">
+          </div>
+          <div class="form-group full">
+            <label for="routeStopsMulti">Ordered Stops (Ctrl/Cmd + Click to select 2+)</label>
+            <select id="routeStopsMulti" multiple size="5" required></select>
+          </div>
+          <div class="form-group full">
+            <button type="submit" class="btn btn-primary" style="width:100%;">Create Route</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Configured Routes</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Code</th><th>Name</th><th>Stops</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="adminRoutesBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tab: Stops CRUD -->
+<section id="tab-stops" class="tab-panel">
+  <div class="two-col">
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Add Bus Stop</h2></div>
+      <div class="card-body">
+        <form id="adminStopForm" class="form-grid">
+          <div class="form-group">
+            <label for="stopCodeInput">Stop Code *</label>
+            <input type="text" id="stopCodeInput" placeholder="WST-17" required>
+          </div>
+          <div class="form-group">
+            <label for="stopNameInput">Stop Name *</label>
+            <input type="text" id="stopNameInput" placeholder="Westgate Junction" required>
+          </div>
+          <div class="form-group">
+            <label for="stopLatInput">Latitude *</label>
+            <input type="number" step="0.0001" id="stopLatInput" value="12.9780" required>
+          </div>
+          <div class="form-group">
+            <label for="stopLonInput">Longitude *</label>
+            <input type="number" step="0.0001" id="stopLonInput" value="77.5680" required>
+          </div>
+          <div class="form-group">
+            <label for="stopLandmarkInput">Landmark</label>
+            <input type="text" id="stopLandmarkInput" placeholder="Near Metro Gate 2">
+          </div>
+          <div class="form-group">
+            <label for="stopZoneInput">Zone</label>
+            <input type="text" id="stopZoneInput" value="Zone B">
+          </div>
+          <div class="form-group full" style="flex-direction:row;gap:1.5rem;">
+            <label class="checkbox-row"><input type="checkbox" id="stopShelterCheck" checked> Has Shelter</label>
+            <label class="checkbox-row"><input type="checkbox" id="stopAccessibleCheck" checked> Wheelchair Accessible</label>
+          </div>
+          <div class="form-group full">
+            <button type="submit" class="btn btn-primary" style="width:100%;">Add Bus Stop</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Bus Stops</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Code</th><th>Name</th><th>Coords</th><th>Action</th></tr></thead>
+          <tbody id="adminStopsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tab: GPS Ingestion Tester -->
+<section id="tab-gps" class="tab-panel">
+  <div class="two-col">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Push GPS Telemetry (<span class="mono">POST /api/gps/update</span>)</h2>
+      </div>
+      <div class="card-body">
+        <form id="gpsPushForm" class="form-grid">
+          <div class="form-group">
+            <label for="gpsBusSelect">Target Bus</label>
+            <select id="gpsBusSelect" required></select>
+          </div>
+          <div class="form-group">
+            <label for="gpsSpeedInput">Speed (km/h)</label>
+            <input type="number" step="0.1" min="0" max="160" id="gpsSpeedInput" value="32.5" required>
+          </div>
+          <div class="form-group">
+            <label for="gpsLatInput">Latitude</label>
+            <input type="number" step="0.0001" id="gpsLatInput" value="12.9765" required>
+          </div>
+          <div class="form-group">
+            <label for="gpsLonInput">Longitude</label>
+            <input type="number" step="0.0001" id="gpsLonInput" value="77.5990" required>
+          </div>
+          <div class="form-group">
+            <label for="gpsStatusSelect">Status</label>
+            <select id="gpsStatusSelect">
+              <option value="on_time">On Time</option>
+              <option value="delayed">Delayed</option>
+              <option value="stopped">Stopped</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="gpsOccupancySelect">Occupancy</label>
+            <select id="gpsOccupancySelect">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <button type="submit" class="btn btn-success" style="width:100%;">Ingest GPS Update &amp; Trigger Alerts</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">API Response Output</h2></div>
+      <div class="card-body">
+        <pre class="json-box" id="gpsResponseBox">Submit a GPS update to inspect nearest-stop calculation, DynamoDB tracking record, and triggered SNS notifications.</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tab: SNS Broadcast -->
+<section id="tab-broadcast" class="tab-panel">
+  <div class="card" style="max-width:720px;">
+    <div class="card-header">
+      <h2 class="card-title">Broadcast Service Advisory via Amazon SNS</h2>
+    </div>
+    <div class="card-body">
+      <form id="broadcastForm" class="form-grid">
+        <div class="form-group">
+          <label for="bcRouteSelect">Target Route</label>
+          <select id="bcRouteSelect">
+            <option value="ALL">All Subscribed Routes</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="bcTypeSelect">Advisory Type</label>
+          <select id="bcTypeSelect">
+            <option value="advisory">Service Advisory</option>
+            <option value="delay">Major Delay</option>
+            <option value="reroute">Temporary Reroute</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label for="bcSubjectInput">Subject *</label>
+          <input type="text" id="bcSubjectInput" placeholder="e.g. Heavy rain slowing Airport Express corridor" required>
+        </div>
+        <div class="form-group full">
+          <label for="bcMessageInput">Message *</label>
+          <textarea id="bcMessageInput" rows="4" placeholder="Provide clear detour or ETA guidance for commuters..." required></textarea>
+        </div>
+        <div class="form-group full">
+          <button type="submit" class="btn btn-primary">Send SNS Broadcast Alert</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- Tab: AWS Diagnostics -->
+<section id="tab-aws" class="tab-panel">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">AWS Cloud Infrastructure &amp; Security Posture</h2>
+      <button type="button" class="btn btn-outline btn-sm" id="refreshAwsBtn">&#8635; Recheck</button>
+    </div>
+    <div class="card-body">
+      <div id="awsStatusContent" class="small text-muted">Loading cloud diagnostics...</div>
+    </div>
+  </div>
+</section>
+{% endblock %}

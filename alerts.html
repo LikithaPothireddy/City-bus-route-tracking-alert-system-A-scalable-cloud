@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Alerts & SNS Notifications{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Bus Arrival Alerts &amp; Amazon SNS Log</h1>
+    <p class="page-subtitle">Subscribe to email alerts when your bus approaches a stop or encounters delays.</p>
+  </div>
+  <div class="header-actions">
+    <span class="badge {% if app_mode == 'aws' %}badge-success{% else %}badge-warning{% endif %}">
+      {% if app_mode == 'aws' %}Amazon SNS Live{% else %}SNS Local Simulation Mode{% endif %}
+    </span>
+  </div>
+</div>
+
+<section class="two-col" style="margin-bottom:1.25rem;">
+  <!-- Create Alert Form -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Create New Email Alert Subscription</h2>
+    </div>
+    <div class="card-body">
+      <form id="createAlertForm" class="form-grid">
+        <div class="form-group">
+          <label for="alertRouteSelect">Bus Route</label>
+          <select id="alertRouteSelect" required>
+            <option value="">Select route...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="alertStopSelect">Target Bus Stop</label>
+          <select id="alertStopSelect" required>
+            <option value="">Select stop...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="alertEmail">Notification Email</label>
+          <input type="email" id="alertEmail" value="{{ current_user.email if current_user else '' }}" required>
+        </div>
+        <div class="form-group">
+          <label for="alertThreshold">Notify Within (minutes)</label>
+          <input type="number" id="alertThreshold" min="1" max="60" value="5" required>
+        </div>
+        <div class="form-group full">
+          <label for="alertType">Alert Event Type</label>
+          <select id="alertType">
+            <option value="both">Arrival &amp; Delay Alerts (Recommended)</option>
+            <option value="arrival">Arrival Alerts Only</option>
+            <option value="delay">Delay Alerts Only</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <button type="submit" class="btn btn-primary" style="width:100%;">Subscribe via Amazon SNS</button>
+        </div>
+      </form>
+      {% if app_mode != 'aws' %}
+      <p class="small text-muted" style="margin:0.85rem 0 0;">
+        Running in <strong>Local Demo Mode</strong>: SNS email subscriptions and deliveries are simulated and logged persistently in the Notification History table below.
+      </p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Active Subscriptions Card -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Active Subscriptions</h2>
+      <span class="badge badge-info" id="subCountBadge">--</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Route &amp; Stop</th>
+            <th>Threshold</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="alertsTableBody">
+          <tr><td colspan="5" class="text-muted">Loading subscriptions...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Notification Delivery Log -->
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">SNS Email Notification Delivery History</h2>
+    <button type="button" class="btn btn-outline btn-sm" id="refreshNotifBtn">&#8635; Refresh Log</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Sent At</th>
+          <th>Recipient</th>
+          <th>Event</th>
+          <th>Subject</th>
+          <th>Delivery Mode</th>
+          <th>SNS Message ID</th>
+          <th>Preview</th>
+        </tr>
+      </thead>
+      <tbody id="notificationsTableBody">
+        <tr><td colspan="7" class="text-muted">Loading notification log...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

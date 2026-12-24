@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Sign In{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-grid">
+    <div class="auth-visual">
+      <div>
+        <div class="badge badge-info" style="margin-bottom:1rem;">Secure Commuter &amp; Operator Access</div>
+        <h2 style="margin:0 0 0.6rem;font-size:1.65rem;line-height:1.2;">Never miss your city bus again.</h2>
+        <p style="margin:0;color:#cbd5e1;font-size:0.92rem;">Track live bus positions, inspect calculated ETAs to your nearest stop, and receive real-time email arrival alerts powered by Amazon SNS &amp; DynamoDB.</p>
+      </div>
+      <img src="{{ url_for('static', filename='images/bus-hero.svg') }}" alt="Live city bus telemetry illustration">
+      <div class="small" style="color:#94a3b8;">
+        Passwords hashed with PBKDF2-HMAC-SHA256 (600,000 iterations) &bull; HttpOnly SameSite sessions &bull; CSRF protected.
+      </div>
+    </div>
+
+    <div class="auth-form-pane">
+      <h1 style="margin:0 0 0.3rem;font-size:1.5rem;">Sign In to TransitPulse</h1>
+      <p class="small text-muted" style="margin:0 0 1.4rem;">Enter your credentials to manage bus alerts or open the fleet operator console.</p>
+
+      <form id="loginForm" data-next="{{ next_url }}" style="display:flex;flex-direction:column;gap:0.95rem;">
+        <div class="form-group">
+          <label for="loginEmail">Email Address</label>
+          <input type="email" id="loginEmail" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" autocomplete="current-password" placeholder="••••••••" required>
+        </div>
+        <div id="loginError" class="small text-danger hidden"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:0.65rem;">Sign In</button>
+      </form>
+
+      <p class="small text-muted" style="margin-top:1rem;text-align:center;">
+        New commuter? <a href="{{ url_for('register_page') }}" class="fw-600">Create a free account</a>
+      </p>
+
+      <div class="demo-box">
+        <div class="fw-700" style="margin-bottom:0.35rem;">Local Demo Accounts (pre-seeded, hashed)</div>
+        <div class="mono" style="font-size:0.76rem;line-height:1.6;">
+          <div><strong>Commuter:</strong> commuter@transitpulse.local / Commuter@12345</div>
+          <div><strong>Admin:</strong> admin@transitpulse.local / Admin@12345</div>
+        </div>
+        <div style="display:flex;gap:0.45rem;margin-top:0.55rem;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" id="fillCommuterBtn">Fill Commuter</button>
+          <button type="button" class="btn btn-outline btn-sm" id="fillAdminBtn">Fill Admin</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}TransitPulse{% endblock %} — City Bus Route Tracking &amp; Alert System</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/transit-logo.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  {% block head_extra %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-page="{{ active_page }}" data-mode="{{ app_mode }}" data-auth="{{ 'true' if current_user else 'false' }}" data-role="{{ current_user.role if current_user else 'guest' }}">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <img src="{{ url_for('static', filename='images/transit-logo.svg') }}" alt="TransitPulse Logo">
+        <div>
+          <div class="brand-title">TransitPulse</div>
+          <div class="brand-subtitle">City Bus Route Tracking &amp; Alerts</div>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="{{ url_for('index') }}" class="nav-link {% if active_page == 'map' %}active{% endif %}">Live Map</a>
+        <a href="{{ url_for('routes_page') }}" class="nav-link {% if active_page == 'routes' %}active{% endif %}">Routes &amp; Stops</a>
+        <a href="{{ url_for('alerts_page') }}" class="nav-link {% if active_page == 'alerts' %}active{% endif %}">Alerts</a>
+        <a href="{{ url_for('history_page') }}" class="nav-link {% if active_page == 'history' %}active{% endif %}">Tracking History</a>
+        {% if current_user and current_user.role == 'admin' %}
+          <a href="{{ url_for('admin_page') }}" class="nav-link {% if active_page == 'admin' %}active{% endif %}">Admin Console</a>
+        {% endif %}
+      </nav>
+
+      <div class="nav-right">
+        <div class="mode-pill {% if app_mode == 'aws' %}aws{% endif %}" title="Backend data mode">
+          <span class="dot"></span>
+          {% if app_mode == 'aws' %}
+            AWS Live ({{ aws_region }})
+          {% else %}
+            Local Demo Mode
+          {% endif %}
+        </div>
+
+        {% if current_user %}
+          <div class="user-chip">
+            <span class="avatar-circle">{{ current_user.full_name[:1].upper() }}</span>
+            <span class="small fw-600 hidden-mobile">{{ current_user.full_name.split(' ')[0] }}</span>
+            <button type="button" class="btn btn-ghost-dark btn-sm" id="logoutBtn">Sign Out</button>
+          </div>
+        {% else %}
+          <a href="{{ url_for('login_page') }}" class="btn btn-ghost-dark btn-sm">Sign In</a>
+          <a href="{{ url_for('register_page') }}" class="btn btn-primary btn-sm">Register</a>
+        {% endif %}
+
+        <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle Menu">&#9776;</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash-bar {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% if error_code %}
+      <div class="card" style="max-width:560px;margin:3rem auto;text-align:center;">
+        <div class="card-body" style="padding:2.5rem 2rem;">
+          <div style="font-size:3rem;font-weight:700;color:var(--primary);">{{ error_code }}</div>
+          <h2 style="margin:0.5rem 0;">{{ error_message }}</h2>
+          <p class="text-muted">Use the navigation bar or return to the live city bus map.</p>
+          <a href="{{ url_for('index') }}" class="btn btn-primary">Return to Live Map</a>
+        </div>
+      </div>
+    {% else %}
+      {% block content %}{% endblock %}
+    {% endif %}
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span><strong>TransitPulse</strong> — City Bus Route Tracking &amp; Alert System</span>
+      <span>Stack: Flask &bull; Boto3 &bull; Amazon DynamoDB &bull; Amazon SNS &bull; Amazon EC2 &bull; IAM Instance Profile</span>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <div class="modal-backdrop" id="appModal">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 class="card-title" id="modalTitle">Details</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="modalClose">&times; Close</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

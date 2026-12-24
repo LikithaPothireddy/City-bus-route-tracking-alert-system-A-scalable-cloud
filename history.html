@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Tracking History{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Bus GPS Tracking History</h1>
+    <p class="page-subtitle">Historical telemetry persisted in Amazon DynamoDB (<span class="mono">BusTransit_TrackingHistory</span>) or local demo JSON storage.</p>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="btn btn-outline btn-sm" id="refreshHistoryBtn">&#8635; Refresh</button>
+    <a href="/api/history/export" class="btn btn-primary btn-sm" id="exportCsvLink">&#8595; Export CSV</a>
+  </div>
+</div>
+
+<section class="two-col" style="margin-bottom:1.2rem;">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Telemetry Filters</h2>
+      <span class="badge badge-neutral" id="historyTotalBadge">-- records</span>
+    </div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="histRouteFilter">Route</label>
+          <select id="histRouteFilter"><option value="">All Routes</option></select>
+        </div>
+        <div class="form-group">
+          <label for="histBusFilter">Bus ID</label>
+          <select id="histBusFilter"><option value="">All Buses</option></select>
+        </div>
+        <div class="form-group">
+          <label for="histSourceFilter">Telemetry Source</label>
+          <select id="histSourceFilter">
+            <option value="">All Sources</option>
+            <option value="gps_api">REST GPS API</option>
+            <option value="simulator">Fleet Simulator</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="histLimitFilter">Row Limit</label>
+          <select id="histLimitFilter">
+            <option value="50">50 rows</option>
+            <option value="100" selected>100 rows</option>
+            <option value="250">250 rows</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:0.85rem;display:flex;gap:1.2rem;flex-wrap:wrap;" class="small">
+        <span>Average Speed: <strong id="histAvgSpeed">-- km/h</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">GPS Pings by Route</h2>
+    </div>
+    <div class="card-body">
+      <div id="routeActivityChart" style="min-height:150px;display:flex;align-items:flex-end;gap:0.9rem;padding-top:0.5rem;"></div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">Recorded GPS Telemetry Log</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Timestamp (UTC)</th>
+          <th>Bus ID</th>
+          <th>Route</th>
+          <th>GPS Coordinates</th>
+          <th>Speed</th>
+          <th>Nearest Stop</th>
+          <th>Distance</th>
+          <th>ETA</th>
+          <th>Status</th>
+          <th>Source</th>
+        </tr>
+      </thead>
+      <tbody id="historyTableBody">
+        <tr><td colspan="10" class="text-muted">Loading tracking history...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
